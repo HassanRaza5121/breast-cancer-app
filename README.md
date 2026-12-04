@@ -1,3 +1,9 @@
+---
+title: Breast Cancer Predictor
+sdk: docker
+app_port: 7860
+---
+
 # Breast Cancer Diagnosis: Full-Stack ML Application
 
 End-to-end project: notebook (EDA → 5 models → evaluation → export), FastAPI service, React UI, Docker, CI.
