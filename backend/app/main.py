@@ -108,3 +108,31 @@ def predict_batch(body: BatchRequest, p: Predictor = Depends(get_predictor)):
         return {"results": p.predict_batch(body.rows)}
     except InputError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
+
+
+
+
+
+# ---- single-service hosting: serve the built frontend + accept /api/* ----
+from fastapi.staticfiles import StaticFiles
+
+
+class StripApiPrefix:
+    """Lets the frontend call /api/predict while routes stay as /predict."""
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] in ("http", "websocket") and scope["path"].startswith("/api/"):
+            scope = dict(scope)
+            scope["path"] = scope["path"][4:]
+            if scope.get("raw_path"):
+                scope["raw_path"] = scope["raw_path"][4:]
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(StripApiPrefix)
+
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+if STATIC_DIR.is_dir():  # only present in the Docker image
+    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
