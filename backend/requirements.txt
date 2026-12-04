@@ -1,5 +1,6 @@
 # Runtime. scikit-learn/numpy/pandas MUST match the versions in models/metadata.json
 # (a pickled model is only guaranteed to load with the sklearn version that saved it).
+streamlit
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30
 pydantic>=2.7
